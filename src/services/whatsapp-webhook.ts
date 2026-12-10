@@ -1,5 +1,6 @@
 import { pool } from "../db/pool.js";
-import { buildPublicReply } from "./conversation.service.js";
+import { buildPublicReply, detectIntent } from "./conversation.service.js";
+import { resolveWhatsAppIdentity } from "./access-control.service.js";
 import { sendWhatsAppText } from "./whatsapp.client.js";
 
 interface IncomingMessage {
@@ -45,7 +46,17 @@ export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
       storedMessageId = inserted.rows[0]?.id;
     }
 
-    const reply = buildPublicReply(message.text.body);
+    let reply: string;
+    if (detectIntent(message.text.body) === "private") {
+      // Resolve the sender from the approved database account. The result is
+      // intentionally not used to disclose data until resource-level policies
+      // and private handlers are implemented.
+      await resolveWhatsAppIdentity(message.from);
+      reply = "Por seguridad, las consultas personales aún no están habilitadas. El sistema debe completar la verificación y los permisos antes de mostrar convocatorias, asistencia o información de jugadores. Si necesitas esos datos, comunícate directamente con el entrenador.";
+    } else {
+      reply = buildPublicReply(message.text.body);
+    }
+
     await sendWhatsAppText(message.from, reply);
 
     if (pool && storedMessageId !== undefined) {
