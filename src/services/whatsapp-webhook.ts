@@ -6,6 +6,7 @@ import { listPendingRegistrationRequests, reviewRegistrationRequest } from "./re
 import { sendWhatsAppText } from "./whatsapp.client.js";
 import { getUpcomingCallups } from "./callup.service.js";
 import { generatePublicAIReply } from "./ai.service.js";
+import { listPendingGuardianLinks, verifyGuardianLink } from "./guardian-verification.service.js";
 
 interface IncomingMessage {
   id?: string;
@@ -35,7 +36,8 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
 
   const action = command[1].toLowerCase();
   const requestId = command[2];
-  if (action === "inscripciones") {
+  const guardianId = command[3];
+  if (action === "vinculos") {\n    const links = await listPendingGuardianLinks(identity);\n    if (links.length === 0) return "No hay vínculos de acudientes pendientes de verificación.";\n    return "Vínculos pendientes (verifica primero la relación por un procedimiento presencial):\\n" + links.map(item => `Jugador #${item.playerId} ${item.playerName} · acudiente #${item.guardianId} ${item.guardianName}`).join("\\n") + "\\nPara confirmar: /verificar ID_JUGADOR ID_ACUDIENTE.";\n  }\n  if (action === "verificar") {\n    if (!requestId || !guardianId) return "Indica ambos IDs. Ejemplo: /verificar 12 4";\n    await verifyGuardianLink(identity, requestId, guardianId);\n    return "Vínculo verificado. La cuenta del acudiente queda activa y podrá consultar únicamente las convocatorias del jugador vinculado.";\n  }\n  if (action === "inscripciones") {
     const pending = await listPendingRegistrationRequests(identity);
     if (pending.length === 0) return "No hay solicitudes de inscripción pendientes.";
     return "Solicitudes pendientes:\n" + pending.map(item =>
