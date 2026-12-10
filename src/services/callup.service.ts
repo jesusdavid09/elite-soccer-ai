@@ -29,7 +29,7 @@ export async function getUpcomingCallups(identity: WhatsAppIdentity): Promise<Up
      FROM callups c
      JOIN players p ON p.id = c.player_id
      JOIN events e ON e.id = c.event_id
-     WHERE c.player_id = ANY($1::bigint[]) AND e.starts_at >= NOW()
+     WHERE c.player_id = ANY($1::bigint[]) AND p.status = 'active' AND e.starts_at >= NOW()
      ORDER BY e.starts_at ASC LIMIT 10`,
     [identity.linkedPlayerIds]
   );
