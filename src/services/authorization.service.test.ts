@@ -5,6 +5,9 @@ import { canReadPlayer, hasPermission } from "./authorization.service.js";
 test("only coach and admin can review registration requests", () => {
   assert.equal(hasPermission("coach", "registration:review"), true);
   assert.equal(hasPermission("admin", "registration:review"), true);
+  assert.equal(hasPermission("coach", "guardian:verify"), true);
+  assert.equal(hasPermission("admin", "guardian:verify"), true);
+  assert.equal(hasPermission("player", "guardian:verify"), false);
   assert.equal(hasPermission("guardian", "registration:review"), false);
   assert.equal(hasPermission("player", "registration:review"), false);
   assert.equal(hasPermission("visitor", "registration:review"), false);
