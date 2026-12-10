@@ -7,7 +7,7 @@ import { sendWhatsAppText } from "./whatsapp.client.js";
 import { getUpcomingCallups } from "./callup.service.js";
 import { generatePublicAIReply } from "./ai.service.js";
 import { listPendingGuardianLinks, verifyGuardianLink } from "./guardian-verification.service.js";
-import { cancelClubEvent, createClubEvent, listUpcomingEvents, recordAttendance } from "./club-events.service.js";
+import { assignCallup, cancelClubEvent, createClubEvent, listUpcomingEvents, recordAttendance } from "./club-events.service.js";
 import { listPendingAbsences, requestAbsence, reviewAbsence } from "./absences.service.js";
 
 interface IncomingMessage {
@@ -31,7 +31,7 @@ function formatEventList(events: Awaited<ReturnType<typeof listUpcomingEvents>>)
 }
 
 async function handleCoachCommand(sender: string, text: string): Promise<string | null> {
-  const match = text.trim().match(/^\/(inscripciones|aprobar|rechazar|vinculos|verificar|crear_evento|cancelar_evento|asistencia|ausencias|aprobar_ausencia|rechazar_ausencia)\s*(.*)$/i);
+  const match = text.trim().match(/^\/(inscripciones|aprobar|rechazar|vinculos|verificar|crear_evento|cancelar_evento|convocar|asistencia|ausencias|aprobar_ausencia|rechazar_ausencia)\s*(.*)$/i);
   if (!match) return null;
   const action = match[1].toLowerCase();
   const args = match[2].trim();
@@ -42,7 +42,7 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
       !hasPermission(identity.role, "registration:review")) {
     return "Este comando está reservado al entrenador o administrador autorizado.";
   }
-  if (["crear_evento", "cancelar_evento"].includes(action) && !hasPermission(identity.role, "event:manage")) {
+  if (["crear_evento", "cancelar_evento", "convocar"].includes(action) && !hasPermission(identity.role, "event:manage")) {
     return "Solo entrenador o administrador puede gestionar eventos.";
   }
   if (["asistencia", "ausencias", "aprobar_ausencia", "rechazar_ausencia"].includes(action) &&
@@ -62,6 +62,12 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
       title, eventType: eventType as "training" | "match" | "meeting" | "other", startsAt, location
     });
     return `Evento #${id} creado y programado.`;
+  }
+  if (action === "convocar") {
+    const parts = args.split(/\\s+/);
+    if (parts.length !== 2) return "Formato: /convocar ID_EVENTO ID_JUGADOR";
+    await assignCallup(identity, parts[0], parts[1]);
+    return `Jugador #${parts[1]} añadido a la convocatoria del evento #${parts[0]}.`;
   }
   if (action === "cancelar_evento") {
     if (!/^\d+$/.test(args)) return "Formato: /cancelar_evento ID";
