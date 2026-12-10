@@ -2,7 +2,7 @@ import type { AccountRole } from "./access-control.service.js";
 
 export type Permission =
   | "registration:create"
-  | "registration:review"
+  | "registration:review" | "guardian:verify"
   | "event:read_public"
   | "event:manage"
   | "callup:read_own"
@@ -15,12 +15,12 @@ export type Permission =
 
 const rolePermissions: Record<AccountRole, readonly Permission[]> = {
   admin: [
-    "registration:create", "registration:review", "event:read_public", "event:manage",
+    "registration:create", "registration:review", "guardian:verify", "event:read_public", "event:manage",
     "callup:read_own", "callup:read_linked", "player:read_own", "player:read_linked",
     "player:read_any", "attendance:manage", "club:manage"
   ],
   coach: [
-    "registration:create", "registration:review", "event:read_public", "event:manage",
+    "registration:create", "registration:review", "guardian:verify", "event:read_public", "event:manage",
     "callup:read_own", "callup:read_linked", "player:read_own", "player:read_linked",
     "player:read_any", "attendance:manage"
   ],
