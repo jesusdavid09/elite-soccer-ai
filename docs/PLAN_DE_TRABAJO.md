@@ -10,6 +10,7 @@
 ## Fase 2 — MVP técnico
 - [x] Crear estructura Node.js + TypeScript + Express.
 - [x] Preparar conexión PostgreSQL y migraciones iniciales.
+- [x] Crear ejecutor de migraciones ordenado e idempotente.
 - [x] Crear endpoint de webhook y validación de firma.
 - [x] Añadir pruebas iniciales para firma y respuestas públicas.
 - [x] Ejecutar CI y comprobar compilación y pruebas.
@@ -42,5 +43,5 @@
 - [ ] Realizar piloto con supervisión del entrenador.
 - [ ] Publicar únicamente después de la aprobación del club.
 
-## Documentación adicional\n- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.\n- IA y límites de consultas privadas: `docs/IA_Y_CONVOCATORIAS.md`.\n\n## Dependencias pendientes
+## Documentación adicional\n- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.\n- Configuración y despliegue: `docs/PUESTA_EN_MARCHA.md`.\n- IA y límites de consultas privadas: `docs/IA_Y_CONVOCATORIAS.md`.\n\n## Dependencias pendientes
 Se necesitan credenciales configuradas por el propietario para Meta/WhatsApp, proveedor de IA, base de datos y hosting. No compartir secretos en el repositorio ni en conversaciones.
