@@ -1,41 +1,27 @@
 # Elite Soccer AI
 
-Asistente oficial de Elite Soccer para WhatsApp. Su objetivo es facilitar la comunicación entre el club, el entrenador, los jugadores, acudientes y personas interesadas en inscribirse.
+Asistente oficial de Elite Soccer para WhatsApp, construido con Node.js, TypeScript, Express y PostgreSQL.
 
-## Estado del proyecto
+## Funciones implementadas
+- FAQ públicas: horarios, ubicación, categoría e inscripción.
+- Inscripciones con consentimiento del acudiente, revisión del entrenador y verificación manual del vínculo.
+- Identidad por número de WhatsApp y permisos por rol.
+- Consulta privada de convocatorias propias y de hijos con vínculo verificado.
+- Agenda de eventos, gestión de convocatorias, asistencia y solicitudes de ausencia desde WhatsApp.
+- Adaptador IA opcional para preguntas públicas no resueltas, con fallback determinista.
+- Webhook de WhatsApp Cloud API oficial, firma HMAC, deduplicación y auditoría.
 
-Fase inicial: documentación y definición del producto. Todavía no están configuradas las credenciales de WhatsApp, el proveedor de IA, la base de datos ni el despliegue.
+## Desarrollo
+Requiere Node.js 20+ y PostgreSQL. Consulta `docs/PUESTA_EN_MARCHA.md`.
 
-## Principios
+```bash
+npm install
+npm run typecheck
+npm test
+npm run build
+npm run migrate
+npm start
+```
 
-- La información privada solo se comparte con personas autorizadas.
-- Las solicitudes de inscripción quedan pendientes hasta la aprobación del entrenador.
-- Las acciones sensibles requieren revisión humana.
-- La IA no ejecuta SQL arbitrario ni toma decisiones deportivas o administrativas por su cuenta.
-- Se utilizará la integración oficial de WhatsApp Business Platform (Cloud API).
-- Este proyecto es independiente de la aplicación web `jesusdavid09/elite_soccer`, que no debe modificarse.
-
-## Tecnologías previstas
-
-- Node.js + TypeScript + Express
-- PostgreSQL
-- WhatsApp Business Platform / Cloud API
-- Proveedor de IA intercambiable mediante una capa de servicio
-
-## Documentación
-
-- [Producto](docs/PRODUCTO.md)
-- [Arquitectura](docs/ARQUITECTURA.md)
-- [Seguridad y privacidad](docs/SEGURIDAD_Y_PRIVACIDAD.md)
-- [Modelo de datos](docs/MODELO_DE_DATOS.md)
-- [Plan de trabajo](docs/PLAN_DE_TRABAJO.md)
-
-## Configuración
-
-Copia `.env.example` a `.env` y completa los valores localmente. Nunca subas tokens, contraseñas ni claves reales al repositorio.
-
-## Datos iniciales del club
-
-Como referencia pendiente de confirmación antes de publicarse en respuestas automáticas: categoría de 12 a 18 años; entrenamientos lunes, miércoles y viernes de 6:00 p. m. a 8:00 p. m.; cancha del barrio Alfonso López, Armenia, Quindío. Identidad visual azul.
-
-Lema: “Talento, disciplina y corazón. Jugamos como equipo, vivimos como familia.”
+## Importante
+El código y las pruebas automatizadas no equivalen a un servicio desplegado. Antes del piloto se deben configurar las credenciales de Meta, la base de datos y el hosting HTTPS, y probar el flujo real con cuentas controladas. No se deben subir secretos a GitHub. Al tratarse de un club con menores, se requiere consentimiento del acudiente y revisión humana de los procesos de protección de datos.
