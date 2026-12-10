@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import { healthRouter } from "./routes/health.routes.js";
 import { whatsappRouter } from "./routes/whatsapp.routes.js";
+import { registrationRouter } from "./routes/registration.routes.js";
 
 export const app = express();
 
@@ -14,6 +15,7 @@ app.use("/health", healthRouter);
 app.use("/whatsapp", express.raw({ type: "application/json", limit: "1mb" }), whatsappRouter);
 
 app.use(express.json({ limit: "100kb" }));
+app.use("/api/registrations", registrationRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ error: "Not found" });
