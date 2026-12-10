@@ -16,7 +16,7 @@ test("private data stays blocked until resource-level permissions exist", () => 
   assert.equal(canAccessPrivateClubData(null), false);
   assert.equal(canAccessPrivateClubData({
     userId: "1",
-    linkedPlayerIds: []
+    linkedPlayerIds: [],
     role: "coach",
     status: "active",
     phoneE164: "+573001234567",
