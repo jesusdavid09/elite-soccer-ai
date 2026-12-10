@@ -14,7 +14,8 @@
 - [x] Añadir pruebas iniciales para firma y respuestas públicas.
 - [x] Ejecutar CI y comprobar compilación y pruebas.
 - [x] Añadir resolución inicial de identidad por número de WhatsApp contra cuentas activas y vínculos verificados.
-- [ ] Implementar autenticación completa y autorización por roles y recursos.
+- [x] Añadir políticas de permisos por rol y pruebas de aislamiento de jugadores.
+- [ ] Completar autenticación reforzada y habilitar handlers privados auditados.
 - [x] Añadir persistencia e idempotencia de mensajes entrantes.
 
 ## Fase 3 — Integraciones
@@ -26,7 +27,8 @@
 
 ## Fase 4 — Funciones del club
 - [x] Respuestas iniciales a preguntas públicas frecuentes.
-- [ ] Solicitudes de inscripción con aprobación del entrenador.
+- [x] Implementar solicitudes de inscripción con consentimiento y estado pending.
+- [x] Añadir comandos de WhatsApp para que entrenador/admin liste, apruebe o rechace solicitudes.
 - [ ] Horarios, eventos y convocatorias desde base de datos.
 - [ ] Avisos al entrenador y registro de ausencias.
 - [ ] Consultas personales con permisos verificados (siguen bloqueadas; falta autorización por recurso y handlers privados).
@@ -38,5 +40,5 @@
 - [ ] Realizar piloto con supervisión del entrenador.
 - [ ] Publicar únicamente después de la aprobación del club.
 
-## Dependencias pendientes
+## Documentación adicional\n- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.\n\n## Dependencias pendientes
 Se necesitan credenciales configuradas por el propietario para Meta/WhatsApp, proveedor de IA, base de datos y hosting. No compartir secretos en el repositorio ni en conversaciones.
