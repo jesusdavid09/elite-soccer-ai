@@ -3,7 +3,8 @@ import { pool } from "../db/pool.js";
 export type AccountRole = "admin" | "coach" | "player" | "guardian" | "visitor";
 
 export interface WhatsAppIdentity {
-  userId: number;
+  userId: string;
+  linkedPlayerIds: string[];
   role: AccountRole;
   status: "active";
   phoneE164: string;
@@ -31,6 +32,7 @@ export async function resolveWhatsAppIdentity(sender: string): Promise<WhatsAppI
     status: "active" | "pending" | "suspended";
     phone_e164: string;
     linked_player_count: string;
+    linked_player_ids: string[];
   }>(
     `SELECT u.id, u.role, u.status, u.phone_e164,
        CASE
@@ -46,7 +48,12 @@ export async function resolveWhatsAppIdentity(sender: string): Promise<WhatsAppI
            WHERE g.user_id = u.id AND pg.verification_status = 'verified'
          )
          ELSE '0'
-       END AS linked_player_count
+       END AS linked_player_count,
+       CASE
+         WHEN u.role = 'player' THEN COALESCE((SELECT array_agg(p.id::text) FROM players p WHERE p.user_id = u.id AND p.status = 'active'), ARRAY[]::text[])
+         WHEN u.role = 'guardian' THEN COALESCE((SELECT array_agg(DISTINCT pg.player_id::text) FROM guardians g JOIN player_guardians pg ON pg.guardian_id = g.id JOIN players p ON p.id = pg.player_id AND p.status = 'active' WHERE g.user_id = u.id AND pg.verification_status = 'verified'), ARRAY[]::text[])
+         ELSE ARRAY[]::text[]
+       END AS linked_player_ids
      FROM users u
      WHERE regexp_replace(u.phone_e164, '[^0-9]', '', 'g') = $1
      LIMIT 1`,
@@ -62,11 +69,12 @@ export async function resolveWhatsAppIdentity(sender: string): Promise<WhatsAppI
   }
 
   return {
-    userId: user.id,
+    userId: String(user.id),
     role: user.role,
     status: "active",
     phoneE164,
-    linkedPlayerCount
+    linkedPlayerCount,
+    linkedPlayerIds: user.linked_player_ids ?? []
   };
 }
 
