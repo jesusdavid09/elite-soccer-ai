@@ -17,7 +17,7 @@ Jugador y acudiente con vínculo verificado consultan sus próximas convocatoria
 ## Asistencia
 Entrenador/admin registra o actualiza:
 `/asistencia ID_EVENTO ID_JUGADOR presente`
-Estados permitidos: `presente`, `ausente`, `tarde`, `justificado`. Cada cambio queda auditado. No existe consulta pública de asistencia individual.
+Estados permitidos: `presente`, `ausente`, `tarde`, `justificado`. Cada cambio queda auditado. Jugador/acudiente con identidad activa y vínculo verificado puede consultar sus últimos registros preguntando “mi asistencia”. No existe consulta pública de asistencia individual.
 
 ## Ausencias
 Jugador o acudiente con vínculo verificado puede solicitar:
