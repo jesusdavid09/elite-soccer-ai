@@ -114,3 +114,27 @@ export async function reviewRegistrationRequest(
     client.release();
   }
 }
+
+export interface PendingRegistration {
+  id: string;
+  playerName: string;
+  birthDate: string;
+  guardianName: string;
+  createdAt: string;
+}
+
+export async function listPendingRegistrationRequests(actor: WhatsAppIdentity): Promise<PendingRegistration[]> {
+  if (!hasPermission(actor.role, "registration:review")) throw new Error("FORBIDDEN");
+  if (!pool) throw new Error("DATABASE_NOT_CONFIGURED");
+  const result = await pool.query<{
+    id: string; applicant_name: string; player_birth_date: string;
+    guardian_name: string; created_at: Date;
+  }>(
+    `SELECT id::text, applicant_name, player_birth_date::text, guardian_name, created_at
+     FROM registration_requests WHERE status = 'pending' ORDER BY created_at ASC LIMIT 20`
+  );
+  return result.rows.map(row => ({
+    id: row.id, playerName: row.applicant_name, birthDate: row.player_birth_date,
+    guardianName: row.guardian_name, createdAt: row.created_at.toISOString()
+  }));
+}
