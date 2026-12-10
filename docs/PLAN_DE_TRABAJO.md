@@ -8,22 +8,25 @@
 - [x] Establecer fases de implementación.
 
 ## Fase 2 — MVP técnico
-- [ ] Crear estructura Node.js + TypeScript + Express.
-- [ ] Configurar PostgreSQL y migraciones.
-- [ ] Implementar webhook y validación de eventos.
-- [ ] Crear pruebas automatizadas y manejo de errores.
+- [x] Crear estructura Node.js + TypeScript + Express.
+- [x] Preparar conexión PostgreSQL y migraciones iniciales.
+- [x] Crear endpoint de webhook y validación de firma.
+- [x] Añadir pruebas iniciales para firma y respuestas públicas.
+- [ ] Ejecutar CI y corregir cualquier error de compilación o pruebas.
 - [ ] Implementar autenticación y autorización por roles.
+- [ ] Añadir persistencia e idempotencia de mensajes entrantes.
 
 ## Fase 3 — Integraciones
-- [ ] Configurar una aplicación de Meta y WhatsApp Cloud API.
+- [x] Crear cliente inicial para WhatsApp Cloud API.
+- [ ] Configurar credenciales reales de Meta/WhatsApp.
 - [ ] Configurar proveedor de IA mediante variables de entorno.
-- [ ] Probar recepción y envío de mensajes.
+- [ ] Probar recepción y envío real de mensajes.
 - [ ] Configurar despliegue HTTPS y observabilidad.
 
 ## Fase 4 — Funciones del club
-- [ ] Preguntas frecuentes con información aprobada.
+- [x] Respuestas iniciales a preguntas públicas frecuentes.
 - [ ] Solicitudes de inscripción con aprobación del entrenador.
-- [ ] Horarios, eventos y convocatorias.
+- [ ] Horarios, eventos y convocatorias desde base de datos.
 - [ ] Avisos al entrenador y registro de ausencias.
 - [ ] Consultas personales con permisos verificados.
 
@@ -35,4 +38,4 @@
 - [ ] Publicar únicamente después de la aprobación del club.
 
 ## Dependencias pendientes
-Aún se necesitan credenciales configuradas por el propietario para Meta/WhatsApp, proveedor de IA, base de datos y hosting. No compartir secretos en el repositorio ni en conversaciones.
+Se necesitan credenciales configuradas por el propietario para Meta/WhatsApp, proveedor de IA, base de datos y hosting. No compartir secretos en el repositorio ni en conversaciones.
