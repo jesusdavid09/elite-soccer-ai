@@ -39,11 +39,15 @@ async function migrate(): Promise<void> {
   process.stdout.write("Database migrations are up to date.\n");
 }
 
-try {
-  await migrate();
-} catch (error) {
-  process.stderr.write(`Migration failed: ${error instanceof Error ? error.message : "unknown error"}\n`);
-  process.exitCode = 1;
-} finally {
-  await pool?.end();
+async function main(): Promise<void> {
+  try {
+    await migrate();
+  } catch (error) {
+    process.stderr.write(`Migration failed: ${error instanceof Error ? error.message : "unknown error"}\n`);
+    process.exitCode = 1;
+  } finally {
+    await pool?.end();
+  }
 }
+
+void main();
