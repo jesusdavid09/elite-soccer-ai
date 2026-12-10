@@ -1,29 +1,36 @@
-# Eventos, asistencia y ausencias
+# Eventos, convocatorias, asistencia y ausencias
 
 ## Eventos
-El entrenador o administrador puede crear eventos desde WhatsApp:
-`/crear_evento tipo|AAAA-MM-DDTHH:mm:ss-05:00|lugar|titulo`
-Tipos permitidos: `training`, `match`, `meeting`, `other`. La fecha debe incluir zona horaria ISO 8601. Ejemplo ilustrativo:
+Entrenador/admin:
+- Crear: `/crear_evento tipo|AAAA-MM-DDTHH:mm:ss-05:00|lugar|titulo`
+- Cancelar: `/cancelar_evento ID`
+
+Tipos: `training`, `match`, `meeting`, `other`. La fecha debe ser ISO 8601 e incluir zona horaria. Ejemplo:
 `/crear_evento match|2027-02-20T15:00:00-05:00|Cancha Alfonso López|Amistoso`
 
-Consultar agenda: `/eventos`. Cancelar: `/cancelar_evento ID`.
-Los eventos creados quedan programados; no se envían notificaciones masivas automáticamente.
+Cualquier usuario puede consultar los próximos eventos con `/eventos`. El listado no revela datos privados de jugadores.
+
+## Convocatorias
+Entrenador/admin añade un jugador: `/convocar ID_EVENTO ID_JUGADOR`.
+Jugador y acudiente con vínculo verificado consultan sus próximas convocatorias escribiendo, por ejemplo, "¿Estoy convocado?". La consulta se limita a sus propios registros.
 
 ## Asistencia
-El entrenador registra: `/asistencia ID_EVENTO ID_JUGADOR presente`, `ausente`, `tarde` o `justificado`.
-Cada cambio queda auditado. No se habilita consulta pública de asistencia individual.
+Entrenador/admin registra o actualiza:
+`/asistencia ID_EVENTO ID_JUGADOR presente`
+Estados permitidos: `presente`, `ausente`, `tarde`, `justificado`. Cada cambio queda auditado. No existe consulta pública de asistencia individual.
 
 ## Ausencias
 Jugador o acudiente con vínculo verificado puede solicitar:
 `/ausentar ID_EVENTO|motivo breve`
-El motivo debe ser breve y no debe incluir diagnósticos, historia clínica ni información médica sensible. Si solo tiene un jugador vinculado, se asocia automáticamente. Para acudientes con más de un jugador vinculado, la solicitud por WhatsApp se rechaza para evitar asignarla al hijo equivocado; el entrenador debe recibir la solicitud por un canal seguro y registrarla manualmente.
+
+El motivo debe ser breve y no debe incluir diagnósticos, historia clínica ni información médica sensible. Si el acudiente tiene varios jugadores vinculados, debe contactar al entrenador para identificar al jugador y evitar asociar la solicitud al hijo equivocado.
 
 Entrenador/admin:
-- `/ausencias`
-- `/aprobar_ausencia ID`
-- `/rechazar_ausencia ID`
+- Listar pendientes: `/ausencias`
+- Aprobar: `/aprobar_ausencia ID`
+- Rechazar: `/rechazar_ausencia ID`
 
-Una solicitud queda pendiente hasta la decisión del entrenador. La aprobación no cambia automáticamente la asistencia; el registro de asistencia se realiza con el comando correspondiente.
+La solicitud queda pendiente hasta decisión del entrenador. Aprobarla no cambia automáticamente la asistencia: el entrenador registra la asistencia con el comando anterior.
 
-## Privacidad
-Solo roles coach/admin pueden revisar solicitudes y marcar asistencia. Jugadores/acudientes no pueden consultar datos de otros. Los accesos y cambios administrativos se registran en `audit_logs`.
+## Privacidad y límites
+Solo entrenador/admin pueden crear/cancelar eventos, convocar jugadores, revisar ausencias y registrar asistencia. Jugadores/acudientes no pueden consultar datos de terceros. Las acciones administrativas quedan en `audit_logs`. Los eventos no envían todavía notificaciones masivas automáticas.
