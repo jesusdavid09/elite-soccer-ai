@@ -18,7 +18,7 @@ export async function createRegistrationRequest(input: unknown): Promise<{ id: s
   const data = registrationSchema.parse(input);
   const birthDate = new Date(`${data.playerBirthDate}T00:00:00.000Z`);
   const age = Math.floor((Date.now() - birthDate.getTime()) / 31_557_600_000);
-  if (!Number.isFinite(age) || age < 0 || age > 18) {
+  if (!Number.isFinite(age) || age < 12 || age > 18) {
     throw new Error("PLAYER_AGE_OUT_OF_RANGE");
   }
 
@@ -77,10 +77,12 @@ export async function reviewRegistrationRequest(
       const guardianUser = await client.query<{ id: string }>(
         `INSERT INTO users (phone_e164, role, status)
          VALUES ($1, 'guardian', 'pending')
-         ON CONFLICT (phone_e164) DO UPDATE SET updated_at = NOW()
+         ON CONFLICT (phone_e164) DO UPDATE SET phone_e164 = EXCLUDED.phone_e164
+         WHERE users.role = 'guardian'
          RETURNING id::text`,
         [request.guardian_phone]
       );
+      if (!guardianUser.rows[0]) throw new Error("GUARDIAN_PHONE_CONFLICT");
       const guardian = await client.query<{ id: string }>(
         `INSERT INTO guardians (user_id, display_name)
          VALUES ($1, $2)
