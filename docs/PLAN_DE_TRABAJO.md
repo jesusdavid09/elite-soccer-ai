@@ -13,7 +13,8 @@
 - [x] Crear endpoint de webhook y validación de firma.
 - [x] Añadir pruebas iniciales para firma y respuestas públicas.
 - [x] Ejecutar CI y comprobar compilación y pruebas.
-- [ ] Implementar autenticación y autorización por roles.
+- [x] Añadir resolución inicial de identidad por número de WhatsApp contra cuentas activas y vínculos verificados.
+- [ ] Implementar autenticación completa y autorización por roles y recursos.
 - [x] Añadir persistencia e idempotencia de mensajes entrantes.
 
 ## Fase 3 — Integraciones
@@ -28,7 +29,7 @@
 - [ ] Solicitudes de inscripción con aprobación del entrenador.
 - [ ] Horarios, eventos y convocatorias desde base de datos.
 - [ ] Avisos al entrenador y registro de ausencias.
-- [ ] Consultas personales con permisos verificados.
+- [ ] Consultas personales con permisos verificados (siguen bloqueadas; falta autorización por recurso y handlers privados).
 
 ## Fase 5 — Seguridad y lanzamiento
 - [ ] Revisar controles de privacidad para menores.
