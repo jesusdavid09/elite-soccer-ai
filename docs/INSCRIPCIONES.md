@@ -32,7 +32,7 @@ La revisión queda registrada en `audit_logs`. La aprobación NO verifica autom�
 
 ## Migraciones
 
-Aplicar en orden:
+Aplicar en orden con `npm run migrate` después de configurar `DATABASE_URL`. El ejecutor registra cada archivo en `schema_migrations` y no repite migraciones ya aplicadas. Antes de producción, hacer backup y probar en una base de staging.\n\nArchivos aplicados en orden:
 
 1. `001_initial.sql`
 2. `002_inbound_message_deduplication.sql`
