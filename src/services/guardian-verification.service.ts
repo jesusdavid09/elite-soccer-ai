@@ -41,7 +41,7 @@ export async function verifyGuardianLink(
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const updated = await client.query<{ user_id: string }>(
+    const updated = await client.query<{ user_id: string | null }>(
       `UPDATE player_guardians pg
        SET verification_status = 'verified', verified_at = NOW()
        FROM guardians g
@@ -52,10 +52,12 @@ export async function verifyGuardianLink(
       [playerId, guardianId]
     );
     if (!updated.rows[0]) throw new Error("PENDING_LINK_NOT_FOUND");
-    await client.query(
-      "UPDATE users SET status = 'active', updated_at = NOW() WHERE id = $1 AND role = 'guardian'",
+    if (!updated.rows[0].user_id) throw new Error("GUARDIAN_ACCOUNT_NOT_FOUND");
+    const activated = await client.query(
+      "UPDATE users SET status = 'active', updated_at = NOW() WHERE id = $1 AND role = 'guardian' RETURNING id",
       [updated.rows[0].user_id]
     );
+    if (!activated.rows[0]) throw new Error("GUARDIAN_ACCOUNT_NOT_FOUND");
     await client.query(
       `INSERT INTO audit_logs (actor_user_id, action, resource_type, resource_id)
        VALUES ($1, 'guardian_link.verified', 'player_guardians', $2)`,
