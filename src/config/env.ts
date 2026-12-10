@@ -11,6 +11,7 @@ const envSchema = z.object({
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional().default(""),
   WHATSAPP_APP_SECRET: z.string().optional().default(""),
   AI_API_KEY: z.string().optional().default(""),
+  AI_BASE_URL: z.string().url().default("https://api.openai.com/v1"),
   AI_MODEL: z.string().optional().default(""),
   SESSION_SECRET: z.string().optional().default("")
 });
