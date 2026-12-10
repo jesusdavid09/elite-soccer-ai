@@ -91,3 +91,23 @@ export async function recordAttendance(
     [actor.userId, `${eventId}:${playerId}`]
   );
 }
+
+export async function assignCallup(actor: WhatsAppIdentity, eventId: string, playerId: string): Promise<void> {
+  if (!hasPermission(actor.role, "event:manage")) throw new Error("FORBIDDEN");
+  if (!pool) throw new Error("DATABASE_NOT_CONFIGURED");
+  if (!/^\\d+$/.test(eventId) || !/^\\d+$/.test(playerId)) throw new Error("INVALID_CALLUP_ID");
+  const result = await pool.query(
+    `INSERT INTO callups (event_id, player_id, status)
+     SELECT e.id, p.id, 'invited' FROM events e, players p
+     WHERE e.id = $1 AND e.status = 'scheduled' AND p.id = $2 AND p.status = 'active'
+     ON CONFLICT (event_id, player_id) DO UPDATE SET status = 'invited'
+     RETURNING event_id`,
+    [eventId, playerId]
+  );
+  if (!result.rowCount) throw new Error("EVENT_OR_PLAYER_NOT_FOUND");
+  await pool.query(
+    `INSERT INTO audit_logs (actor_user_id, action, resource_type, resource_id)
+     VALUES ($1, 'callup.assigned', 'event_player', $2)`,
+    [actor.userId, `${eventId}:${playerId}`]
+  );
+}
