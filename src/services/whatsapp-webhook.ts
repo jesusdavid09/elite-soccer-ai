@@ -7,6 +7,8 @@ import { sendWhatsAppText } from "./whatsapp.client.js";
 import { getUpcomingCallups } from "./callup.service.js";
 import { generatePublicAIReply } from "./ai.service.js";
 import { listPendingGuardianLinks, verifyGuardianLink } from "./guardian-verification.service.js";
+import { cancelClubEvent, createClubEvent, listUpcomingEvents, recordAttendance } from "./club-events.service.js";
+import { listPendingAbsences, requestAbsence, reviewAbsence } from "./absences.service.js";
 
 interface IncomingMessage {
   id?: string;
@@ -38,6 +40,54 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
   const requestId = command[2];
   const guardianId = command[3];
 
+  if (action === "eventos") {
+    const events = await listUpcomingEvents(10);
+    if (!events.length) return "No hay eventos próximos programados.";
+    return "Próximos eventos:\\n" + events.map(event => {
+      const date = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(event.startsAt));
+      return `#${event.id} · ${event.title} · ${date} · ${event.location ?? "Lugar por confirmar"}`;
+    }).join("\\n");
+  }
+  if (action === "crear_evento") {
+    if (!hasPermission(identity.role, "event:manage")) return "Solo entrenador o administrador puede crear eventos.";
+    const parts = args.split("|").map(value => value.trim());
+    if (parts.length !== 4) return "Formato: /crear_evento tipo|AAAA-MM-DDTHH:mm:ss-05:00|lugar|titulo";
+    const [eventType, startsAt, location, title] = parts;
+    if (!["training", "match", "meeting", "other"].includes(eventType)) return "Tipo inválido. Usa training, match, meeting u other.";
+    const id = await createClubEvent(identity, { title, eventType: eventType as "training" | "match" | "meeting" | "other", startsAt, location });
+    return `Evento #${id} creado y programado.`;
+  }
+  if (action === "cancelar_evento") {
+    if (!hasPermission(identity.role, "event:manage")) return "Solo entrenador o administrador puede cancelar eventos.";
+    if (!/^\\d+$/.test(args)) return "Formato: /cancelar_evento ID";
+    await cancelClubEvent(identity, args);
+    return `Evento #${args} cancelado.`;
+  }
+  if (action === "asistencia") {
+    if (!hasPermission(identity.role, "attendance:manage")) return "Solo entrenador o administrador puede registrar asistencia.";
+    const parts = args.split(/\\s+/);
+    if (parts.length !== 3) return "Formato: /asistencia ID_EVENTO ID_JUGADOR presente|ausente|tarde|justificado";
+    const statusMap: Record<string, "present" | "absent" | "late" | "excused"> = {
+      presente: "present", ausente: "absent", tarde: "late", justificado: "excused"
+    };
+    const status = statusMap[parts[2].toLowerCase()];
+    if (!status) return "Estado inválido. Usa presente, ausente, tarde o justificado.";
+    await recordAttendance(identity, parts[0], parts[1], status);
+    return "Asistencia actualizada y registrada.";
+  }
+  if (action === "ausencias") {
+    if (!hasPermission(identity.role, "attendance:manage")) return "Solo entrenador o administrador puede revisar ausencias.";
+    const pending = await listPendingAbsences(identity);
+    if (!pending.length) return "No hay solicitudes de ausencia pendientes.";
+    return "Ausencias pendientes:\\n" + pending.map(item =>
+      `#${item.id} · ${item.playerName} · ${item.eventTitle ?? "Sin evento asociado"} · ${item.reason}`
+    ).join("\\n");
+  }
+  if (action === "aprobar_ausencia" || action === "rechazar_ausencia") {
+    if (!/^\\d+$/.test(args)) return "Indica el ID. Ejemplo: /aprobar_ausencia 5";
+    await reviewAbsence(identity, args, action === "aprobar_ausencia" ? "approve" : "reject");
+    return `Solicitud de ausencia #${args} ${action === "aprobar_ausencia" ? "aprobada" : "rechazada"}.`;
+  }
   if (action === "vinculos") {
     const links = await listPendingGuardianLinks(identity);
     if (links.length === 0) return "No hay vínculos de acudientes pendientes de verificación.";
