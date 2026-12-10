@@ -30,7 +30,7 @@
 ## Fase 4 — Funciones del club
 - [x] Respuestas iniciales a preguntas públicas frecuentes.
 - [x] Implementar solicitudes de inscripción con consentimiento y estado pending.
-- [x] Añadir comandos de WhatsApp para que entrenador/admin liste, apruebe o rechace solicitudes.
+- [x] Añadir comandos de WhatsApp para que entrenador/admin liste, apruebe o rechace solicitudes y verifique manualmente vínculos de acudientes.
 - [ ] Horarios, eventos y convocatorias desde base de datos.
 - [ ] Avisos al entrenador y registro de ausencias.
 - [x] Consultas de convocatorias propias y de hijos con vínculo verificado, con auditoría.
@@ -43,5 +43,10 @@
 - [ ] Realizar piloto con supervisión del entrenador.
 - [ ] Publicar únicamente después de la aprobación del club.
 
-## Documentación adicional\n- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.\n- Configuración y despliegue: `docs/PUESTA_EN_MARCHA.md`.\n- IA y límites de consultas privadas: `docs/IA_Y_CONVOCATORIAS.md`.\n\n## Dependencias pendientes
+## Documentación adicional
+- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.
+- Configuración y despliegue: `docs/PUESTA_EN_MARCHA.md`.
+- IA y límites de consultas privadas: `docs/IA_Y_CONVOCATORIAS.md`.
+
+## Dependencias pendientes
 Se necesitan credenciales configuradas por el propietario para Meta/WhatsApp, proveedor de IA, base de datos y hosting. No compartir secretos en el repositorio ni en conversaciones.
