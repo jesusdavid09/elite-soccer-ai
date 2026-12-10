@@ -64,7 +64,7 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
     return `Evento #${id} creado y programado.`;
   }
   if (action === "convocar") {
-    const parts = args.split(/\\s+/);
+    const parts = args.split(/\s+/);
     if (parts.length !== 2) return "Formato: /convocar ID_EVENTO ID_JUGADOR";
     await assignCallup(identity, parts[0], parts[1]);
     return `Jugador #${parts[1]} añadido a la convocatoria del evento #${parts[0]}.`;
