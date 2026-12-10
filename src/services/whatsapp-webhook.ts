@@ -7,7 +7,7 @@ import { sendWhatsAppText } from "./whatsapp.client.js";
 import { getUpcomingCallups } from "./callup.service.js";
 import { generatePublicAIReply } from "./ai.service.js";
 import { listPendingGuardianLinks, verifyGuardianLink } from "./guardian-verification.service.js";
-import { assignCallup, cancelClubEvent, createClubEvent, listUpcomingEvents, recordAttendance } from "./club-events.service.js";
+import { assignCallup, cancelClubEvent, createClubEvent, getAuthorizedAttendance, listUpcomingEvents, recordAttendance } from "./club-events.service.js";
 import { listPendingAbsences, requestAbsence, reviewAbsence } from "./absences.service.js";
 
 interface IncomingMessage {
@@ -184,16 +184,27 @@ export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
     } else if (detectIntent(body) === "private") {
       const identity = await resolveWhatsAppIdentity(message.from);
       const asksCallups = /convocatoria|convocado|mis partidos|partidos próximos|proximos partidos/i.test(body);
-      if (identity && asksCallups && (identity.role === "player" || identity.role === "guardian")) {
+      const asksAttendance = /mi asistencia|mis asistencias|asistencia del jugador/i.test(body);
+      if (identity && asksAttendance && (identity.role === "player" || identity.role === "guardian")) {
+        const records = await getAuthorizedAttendance(identity);
+        reply = records.length === 0
+          ? "Todavía no hay registros de asistencia disponibles para tu cuenta."
+          : "Últimos registros de asistencia autorizados:\\n" + records.map(item => {
+              const date = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "America/Bogota" })
+                .format(new Date(item.startsAt));
+              const labels = { present: "Presente", absent: "Ausente", late: "Tarde", excused: "Justificado" };
+              return `• ${item.playerName}: ${item.eventTitle} · ${date} · ${labels[item.status]}`;
+            }).join("\\n");
+      } else if (identity && asksCallups && (identity.role === "player" || identity.role === "guardian")) {
         const callups = await getUpcomingCallups(identity);
         reply = callups.length === 0
           ? "No aparecen convocatorias futuras para tu cuenta. Si crees que falta información, consulta con el entrenador."
-          : "Estas son las próximas convocatorias autorizadas:\n" + callups.map(item => {
+          : "Estas son las próximas convocatorias autorizadas:\\n" + callups.map(item => {
               const date = new Intl.DateTimeFormat("es-CO", {
                 dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota"
               }).format(new Date(item.startsAt));
               return `• ${item.playerName}: ${item.eventTitle} · ${date} · ${item.location ?? "Lugar por confirmar"} · ${item.status}`;
-            }).join("\n");
+            }).join("\\n");
       } else {
         reply = "Por seguridad, no puedo mostrar esa información desde este número. La consulta requiere una cuenta activa y, si corresponde, un vínculo de acudiente verificado. Comunícate con el entrenador para completar la verificación.";
       }
