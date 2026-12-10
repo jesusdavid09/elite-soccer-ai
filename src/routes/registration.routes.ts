@@ -35,7 +35,7 @@ registrationRouter.post("/", async (req, res) => {
     if (error instanceof Error && error.message === "DATABASE_NOT_CONFIGURED") {
       return res.status(503).json({ error: "Registration is temporarily unavailable." });
     }
-    if (error instanceof Error && error.message === "PLAYER_AGE_OUT_OF_RANGE") {
+    if (error instanceof Error && error.message === "INVALID_GUARDIAN_PHONE") {\n      return res.status(400).json({ error: "Enter a valid guardian phone number." });\n    }\n    if (error instanceof Error && error.message === "PLAYER_AGE_OUT_OF_RANGE") {
       return res.status(400).json({ error: "La categoría de inscripción es de 12 a 18 años." });
     }
     return res.status(500).json({ error: "Could not create registration request." });
