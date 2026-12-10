@@ -7,6 +7,16 @@ import { registrationRouter } from "./routes/registration.routes.js";
 export const app = express();
 
 app.disable("x-powered-by");
+
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    name: "Elite Soccer AI",
+    description: "Asistente digital de Elite Soccer",
+    status: "running",
+    health: "/health",
+    whatsappWebhook: "/whatsapp/webhook"
+  });
+});
 app.use(helmet());
 
 app.use("/health", healthRouter);
