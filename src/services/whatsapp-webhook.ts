@@ -1,6 +1,8 @@
 import { pool } from "../db/pool.js";
 import { buildPublicReply, detectIntent } from "./conversation.service.js";
 import { resolveWhatsAppIdentity } from "./access-control.service.js";
+import { hasPermission } from "./authorization.service.js";
+import { listPendingRegistrationRequests, reviewRegistrationRequest } from "./registration.service.js";
 import { sendWhatsAppText } from "./whatsapp.client.js";
 
 interface IncomingMessage {
@@ -18,6 +20,31 @@ interface WebhookPayload {
       };
     }>;
   }>;
+}
+
+async function handleCoachCommand(sender: string, text: string): Promise<string | null> {
+  const command = text.trim().match(/^\/(inscripciones|aprobar|rechazar)(?:\s+(\d+))?$/i);
+  if (!command) return null;
+
+  const identity = await resolveWhatsAppIdentity(sender);
+  if (!identity || !hasPermission(identity.role, "registration:review")) {
+    return "Este comando está reservado al entrenador o administrador autorizado.";
+  }
+
+  const action = command[1].toLowerCase();
+  const requestId = command[2];
+  if (action === "inscripciones") {
+    const pending = await listPendingRegistrationRequests(identity);
+    if (pending.length === 0) return "No hay solicitudes de inscripción pendientes.";
+    return "Solicitudes pendientes:\n" + pending.map(item =>
+      `#${item.id} · ${item.playerName} · nacimiento: ${item.birthDate} · acudiente: ${item.guardianName}`
+    ).join("\n") + "\nPara aprobar: /aprobar ID. Para rechazar: /rechazar ID.";
+  }
+  if (!requestId) return "Indica el número de solicitud. Ejemplo: /aprobar 12";
+  await reviewRegistrationRequest(identity, requestId, action === "aprobar" ? "approve" : "reject");
+  return action === "aprobar"
+    ? `Solicitud #${requestId} aprobada. El vínculo del acudiente queda pendiente de verificación manual antes de habilitar consultas privadas.`
+    : `Solicitud #${requestId} rechazada.`;
 }
 
 export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
@@ -41,16 +68,15 @@ export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
          RETURNING id`,
         [message.id, message.from, message.type]
       );
-
       if (inserted.rowCount === 0) continue;
       storedMessageId = inserted.rows[0]?.id;
     }
 
     let reply: string;
-    if (detectIntent(message.text.body) === "private") {
-      // Resolve the sender from the approved database account. The result is
-      // intentionally not used to disclose data until resource-level policies
-      // and private handlers are implemented.
+    const coachReply = await handleCoachCommand(message.from, message.text.body);
+    if (coachReply) {
+      reply = coachReply;
+    } else if (detectIntent(message.text.body) === "private") {
       await resolveWhatsAppIdentity(message.from);
       reply = "Por seguridad, las consultas personales aún no están habilitadas. El sistema debe completar la verificación y los permisos antes de mostrar convocatorias, asistencia o información de jugadores. Si necesitas esos datos, comunícate directamente con el entrenador.";
     } else {
@@ -60,10 +86,7 @@ export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
     await sendWhatsAppText(message.from, reply);
 
     if (pool && storedMessageId !== undefined) {
-      await pool.query(
-        "UPDATE inbound_messages SET processed_at = NOW() WHERE id = $1",
-        [storedMessageId]
-      );
+      await pool.query("UPDATE inbound_messages SET processed_at = NOW() WHERE id = $1", [storedMessageId]);
     }
   }
 }
