@@ -21,7 +21,8 @@
 ## Fase 3 — Integraciones
 - [x] Crear cliente inicial para WhatsApp Cloud API.
 - [ ] Configurar credenciales reales de Meta/WhatsApp.
-- [ ] Configurar proveedor de IA mediante variables de entorno.
+- [x] Implementar adaptador configurable para proveedor compatible con OpenAI.
+- [ ] Configurar credenciales reales y validar modelo contratado.
 - [ ] Probar recepción y envío real de mensajes.
 - [ ] Configurar despliegue HTTPS y observabilidad.
 
@@ -31,7 +32,8 @@
 - [x] Añadir comandos de WhatsApp para que entrenador/admin liste, apruebe o rechace solicitudes.
 - [ ] Horarios, eventos y convocatorias desde base de datos.
 - [ ] Avisos al entrenador y registro de ausencias.
-- [ ] Consultas personales con permisos verificados (siguen bloqueadas; falta autorización por recurso y handlers privados).
+- [x] Consultas de convocatorias propias y de hijos con vínculo verificado, con auditoría.
+- [ ] Completar consultas privadas de asistencia, rendimiento y datos personales.
 
 ## Fase 5 — Seguridad y lanzamiento
 - [ ] Revisar controles de privacidad para menores.
@@ -40,5 +42,5 @@
 - [ ] Realizar piloto con supervisión del entrenador.
 - [ ] Publicar únicamente después de la aprobación del club.
 
-## Documentación adicional\n- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.\n\n## Dependencias pendientes
+## Documentación adicional\n- Flujo de inscripción y comandos: `docs/INSCRIPCIONES.md`.\n- IA y límites de consultas privadas: `docs/IA_Y_CONVOCATORIAS.md`.\n\n## Dependencias pendientes
 Se necesitan credenciales configuradas por el propietario para Meta/WhatsApp, proveedor de IA, base de datos y hosting. No compartir secretos en el repositorio ni en conversaciones.
