@@ -26,7 +26,7 @@ interface WebhookPayload {
 }
 
 async function handleCoachCommand(sender: string, text: string): Promise<string | null> {
-  const command = text.trim().match(/^\\/(inscripciones|aprobar|rechazar|vinculos|verificar)(?:\\s+(\\d+)(?:\\s+(\\d+))?)?$/i);
+  const command = text.trim().match(/^\/(inscripciones|aprobar|rechazar|vinculos|verificar)(?:\s+(\d+)(?:\s+(\d+))?)?$/i);
   if (!command) return null;
 
   const identity = await resolveWhatsAppIdentity(sender);
@@ -41,9 +41,9 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
   if (action === "vinculos") {
     const links = await listPendingGuardianLinks(identity);
     if (links.length === 0) return "No hay vínculos de acudientes pendientes de verificación.";
-    return "Vínculos pendientes (verifica primero la relación por un procedimiento presencial):\\n" +
-      links.map(item => `Jugador #${item.playerId} ${item.playerName} · acudiente #${item.guardianId} ${item.guardianName}`).join("\\n") +
-      "\\nPara confirmar: /verificar ID_JUGADOR ID_ACUDIENTE.";
+    return "Vínculos pendientes (verifica primero la relación por un procedimiento presencial):\n" +
+      links.map(item => `Jugador #${item.playerId} ${item.playerName} · acudiente #${item.guardianId} ${item.guardianName}`).join("\n") +
+      "\nPara confirmar: /verificar ID_JUGADOR ID_ACUDIENTE.";
   }
   if (action === "verificar") {
     if (!requestId || !guardianId) return "Indica ambos IDs. Ejemplo: /verificar 12 4";
@@ -53,9 +53,9 @@ async function handleCoachCommand(sender: string, text: string): Promise<string 
   if (action === "inscripciones") {
     const pending = await listPendingRegistrationRequests(identity);
     if (pending.length === 0) return "No hay solicitudes de inscripción pendientes.";
-    return "Solicitudes pendientes:\\n" + pending.map(item =>
+    return "Solicitudes pendientes:\n" + pending.map(item =>
       `#${item.id} · ${item.playerName} · nacimiento: ${item.birthDate} · acudiente: ${item.guardianName}`
-    ).join("\\n") + "\\nPara aprobar: /aprobar ID. Para rechazar: /rechazar ID.";
+    ).join("\n") + "\nPara aprobar: /aprobar ID. Para rechazar: /rechazar ID.";
   }
   if (!requestId) return "Indica el número de solicitud. Ejemplo: /aprobar 12";
   await reviewRegistrationRequest(identity, requestId, action === "aprobar" ? "approve" : "reject");
@@ -100,10 +100,10 @@ export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
         const callups = await getUpcomingCallups(identity);
         reply = callups.length === 0
           ? "No aparecen convocatorias futuras para tu cuenta. Si crees que falta información, consulta con el entrenador."
-          : "Estas son las próximas convocatorias autorizadas:\\n" + callups.map(item => {
+          : "Estas son las próximas convocatorias autorizadas:\n" + callups.map(item => {
               const date = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(item.startsAt));
               return `• ${item.playerName}: ${item.eventTitle} · ${date} · ${item.location ?? "Lugar por confirmar"} · ${item.status}`;
-            }).join("\\n");
+            }).join("\n");
       } else {
         reply = "Por seguridad, no puedo mostrar esa información desde este número. La consulta requiere una cuenta activa y, si corresponde, un vínculo de acudiente verificado. Comunícate con el entrenador para completar la verificación.";
       }
