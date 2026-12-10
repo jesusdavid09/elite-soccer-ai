@@ -26,9 +26,9 @@ El número debe existir en `users`, tener rol `coach` o `admin` y estado `active
 
 - `/inscripciones`: muestra hasta 20 solicitudes pendientes.
 - `/aprobar ID`: aprueba una solicitud y crea el registro del jugador.
-- `/rechazar ID`: rechaza la solicitud.
+- `/rechazar ID`: rechaza la solicitud.\n- `/vinculos`: muestra relaciones de acudientes pendientes.\n- `/verificar ID_JUGADOR ID_ACUDIENTE`: activa el vínculo solo después de que el entrenador haya comprobado presencialmente la relación.
 
-La revisión queda registrada en `audit_logs`. La aprobación NO verifica automáticamente el parentesco: el vínculo acudiente-jugador queda `pending`, y la cuenta del acudiente se crea en estado `pending`. El club debe verificar la relación por un procedimiento manual antes de habilitar datos privados.
+La revisión queda registrada en `audit_logs`. La aprobación NO verifica automáticamente el parentesco: el vínculo acudiente-jugador queda `pending`, y la cuenta del acudiente se crea en estado `pending`. El entrenador debe comprobar la relación por un procedimiento presencial y después usar `/vinculos` y `/verificar ID_JUGADOR ID_ACUDIENTE`. Esa acción activa la cuenta y el vínculo, queda auditada y habilita únicamente las convocatorias del jugador relacionado.
 
 ## Migraciones
 
