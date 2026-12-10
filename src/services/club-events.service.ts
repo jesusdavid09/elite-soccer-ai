@@ -111,3 +111,39 @@ export async function assignCallup(actor: WhatsAppIdentity, eventId: string, pla
     [actor.userId, `${eventId}:${playerId}`]
   );
 }
+
+export interface AttendanceRecord {
+  playerName: string;
+  eventTitle: string;
+  startsAt: string;
+  status: "present" | "absent" | "late" | "excused";
+}
+
+export async function getAuthorizedAttendance(identity: WhatsAppIdentity): Promise<AttendanceRecord[]> {
+  const permission = identity.role === "player" ? "player:read_own" :
+    identity.role === "guardian" ? "player:read_linked" : null;
+  if (!permission || !hasPermission(identity.role, permission)) throw new Error("FORBIDDEN");
+  if (!pool) throw new Error("DATABASE_NOT_CONFIGURED");
+  if (!identity.linkedPlayerIds.length) return [];
+  const result = await pool.query<{
+    player_name: string; event_title: string; starts_at: Date;
+    status: AttendanceRecord["status"];
+  }>(
+    `SELECT p.display_name AS player_name, e.title AS event_title, e.starts_at, a.status
+     FROM attendance a
+     JOIN players p ON p.id = a.player_id
+     JOIN events e ON e.id = a.event_id
+     WHERE a.player_id = ANY($1::bigint[])
+     ORDER BY e.starts_at DESC LIMIT 20`,
+    [identity.linkedPlayerIds]
+  );
+  await pool.query(
+    `INSERT INTO audit_logs (actor_user_id, action, resource_type, resource_id)
+     VALUES ($1, 'attendance.read_authorized', 'attendance', NULL)`,
+    [identity.userId]
+  );
+  return result.rows.map(row => ({
+    playerName: row.player_name, eventTitle: row.event_title,
+    startsAt: row.starts_at.toISOString(), status: row.status
+  }));
+}
