@@ -2,6 +2,7 @@ import { z } from "zod";
 import { pool } from "../db/pool.js";
 import type { WhatsAppIdentity } from "./access-control.service.js";
 import { hasPermission } from "./authorization.service.js";
+import { normalizeWhatsAppPhone } from "./access-control.service.js";
 
 const registrationSchema = z.object({
   playerName: z.string().trim().min(2).max(100),
@@ -13,11 +14,21 @@ const registrationSchema = z.object({
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;
 
+export function validateRegistrationInput(input: unknown): RegistrationInput {
+  return registrationSchema.parse(input);
+}
+
 export async function createRegistrationRequest(input: unknown): Promise<{ id: string; status: "pending" }> {
   if (!pool) throw new Error("DATABASE_NOT_CONFIGURED");
-  const data = registrationSchema.parse(input);
+  const data = validateRegistrationInput(input);
+  const guardianPhone = normalizeWhatsAppPhone(data.guardianPhone);
+  if (!guardianPhone) throw new Error("INVALID_GUARDIAN_PHONE");
   const birthDate = new Date(`${data.playerBirthDate}T00:00:00.000Z`);
-  const age = Math.floor((Date.now() - birthDate.getTime()) / 31_557_600_000);
+  const today = new Date();
+  let age = today.getUTCFullYear() - birthDate.getUTCFullYear();
+  const beforeBirthday = today.getUTCMonth() < birthDate.getUTCMonth() ||
+    (today.getUTCMonth() === birthDate.getUTCMonth() && today.getUTCDate() < birthDate.getUTCDate());
+  if (beforeBirthday) age -= 1;
   if (!Number.isFinite(age) || age < 12 || age > 18) {
     throw new Error("PLAYER_AGE_OUT_OF_RANGE");
   }
@@ -28,7 +39,7 @@ export async function createRegistrationRequest(input: unknown): Promise<{ id: s
        guardian_consent_at, guardian_consent_method)
      VALUES ($1, $2, $3, $4, NOW(), 'explicit_web_or_api_consent')
      RETURNING id::text`,
-    [data.playerName, data.playerBirthDate, data.guardianName, data.guardianPhone]
+    [data.playerName, data.playerBirthDate, data.guardianName, guardianPhone]
   );
   return { id: result.rows[0].id, status: "pending" };
 }
