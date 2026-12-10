@@ -28,7 +28,7 @@
 - [x] Registrar asistencia (presente, ausente, tarde, justificado).
 - [x] Solicitudes de ausencia de jugador/acudiente y revisión por entrenador.
 - [ ] Notificaciones proactivas de eventos/cambios y avisos automáticos al entrenador.
-- [ ] Consulta privada de historial de asistencia y rendimiento.
+- [x] Consulta privada de historial de asistencia con vínculo verificado.\n- [ ] Consulta de rendimiento deportivo (requiere definir indicadores y política de datos).
 
 ## Fase 5 — Seguridad y lanzamiento
 - [x] Permisos por rol para gestión de eventos, convocatorias y asistencia.
