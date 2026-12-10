@@ -11,7 +11,7 @@ export interface WhatsAppIdentity {
 }
 
 export function normalizeWhatsAppPhone(input: string): string | null {
-  const digits = input.replace(/\\D/g, "");
+  const digits = input.replace(/\D/g, "");
   if (digits.length === 10 && digits.startsWith("3")) {
     return `+57${digits}`;
   }
