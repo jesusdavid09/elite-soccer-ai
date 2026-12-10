@@ -4,6 +4,8 @@ import { resolveWhatsAppIdentity } from "./access-control.service.js";
 import { hasPermission } from "./authorization.service.js";
 import { listPendingRegistrationRequests, reviewRegistrationRequest } from "./registration.service.js";
 import { sendWhatsAppText } from "./whatsapp.client.js";
+import { getUpcomingCallups } from "./callup.service.js";
+import { generatePublicAIReply } from "./ai.service.js";
 
 interface IncomingMessage {
   id?: string;
@@ -77,10 +79,30 @@ export async function processWhatsAppWebhook(payload: unknown): Promise<void> {
     if (coachReply) {
       reply = coachReply;
     } else if (detectIntent(message.text.body) === "private") {
-      await resolveWhatsAppIdentity(message.from);
-      reply = "Por seguridad, las consultas personales aún no están habilitadas. El sistema debe completar la verificación y los permisos antes de mostrar convocatorias, asistencia o información de jugadores. Si necesitas esos datos, comunícate directamente con el entrenador.";
+      const identity = await resolveWhatsAppIdentity(message.from);
+      const asksCallups = /convocatoria|convocado|mis partidos|partidos próximos|proximos partidos/i.test(message.text.body);
+      if (identity && asksCallups && (identity.role === "player" || identity.role === "guardian")) {
+        const callups = await getUpcomingCallups(identity);
+        reply = callups.length === 0
+          ? "No aparecen convocatorias futuras para tu cuenta. Si crees que falta información, consulta con el entrenador."
+          : "Estas son las próximas convocatorias autorizadas:\n" + callups.map(item => {
+              const date = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }).format(new Date(item.startsAt));
+              return `• ${item.playerName}: ${item.eventTitle} · ${date} · ${item.location ?? "Lugar por confirmar"} · ${item.status}`;
+            }).join("\n");
+      } else {
+        reply = "Por seguridad, no puedo mostrar esa información desde este número. La consulta requiere una cuenta activa y, si corresponde, un vínculo de acudiente verificado. Comunícate con el entrenador para completar la verificación.";
+      }
     } else {
-      reply = buildPublicReply(message.text.body);
+      const publicReply = buildPublicReply(message.text.body);
+      if (detectIntent(message.text.body) === "unknown") {
+        try {
+          reply = await generatePublicAIReply(message.text.body) ?? publicReply;
+        } catch {
+          reply = publicReply;
+        }
+      } else {
+        reply = publicReply;
+      }
     }
 
     await sendWhatsAppText(message.from, reply);
