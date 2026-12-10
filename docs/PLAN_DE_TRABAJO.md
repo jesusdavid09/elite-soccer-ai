@@ -12,9 +12,9 @@
 - [x] Preparar conexión PostgreSQL y migraciones iniciales.
 - [x] Crear endpoint de webhook y validación de firma.
 - [x] Añadir pruebas iniciales para firma y respuestas públicas.
-- [ ] Ejecutar CI y corregir cualquier error de compilación o pruebas.
+- [x] Ejecutar CI y comprobar compilación y pruebas.
 - [ ] Implementar autenticación y autorización por roles.
-- [ ] Añadir persistencia e idempotencia de mensajes entrantes.
+- [x] Añadir persistencia e idempotencia de mensajes entrantes.
 
 ## Fase 3 — Integraciones
 - [x] Crear cliente inicial para WhatsApp Cloud API.
